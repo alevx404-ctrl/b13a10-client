@@ -22,7 +22,7 @@ export default function HomePage() {
       } catch (err) {
         console.error("Error loading homepage feeds:", err);
       } finally {
-        loading(false);
+        setLoading(false);
       }
     };
     getHomepageData();
@@ -32,7 +32,9 @@ export default function HomePage() {
     router.push(`/tickets?from=${from}&to=${to}&type=${type}`);
   };
 
-  const advertisedTickets = tickets.filter(t => t.isAdvertised || t.advertised).slice(0, 6);
+  const advertisedTickets = tickets
+    .filter((t) => t.isAdvertised || t.advertised)
+    .slice(0, 6);
 
   const latestTickets = [...tickets]
     .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
@@ -40,7 +42,6 @@ export default function HomePage() {
 
   return (
     <div className="bg-slate-50 min-h-screen space-y-16 pb-16">
-      
       {/* SECTION 1: MODULAR HERO BANNER COMPONENT */}
       <Hero onSearch={handleHeroSearch} />
 
@@ -48,11 +49,15 @@ export default function HomePage() {
       {advertisedTickets.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="mb-6">
-            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Featured Offers</span>
-            <h2 className="text-2xl font-black text-slate-900 mt-2">Premium Advertisements</h2>
+            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">
+              Featured Offers
+            </span>
+            <h2 className="text-2xl font-black text-slate-900 mt-2">
+              Premium Advertisements
+            </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {advertisedTickets.map(ticket => (
+            {advertisedTickets.map((ticket) => (
               <TicketCard key={ticket._id} ticket={ticket} />
             ))}
           </div>
@@ -63,26 +68,35 @@ export default function HomePage() {
       <section className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-6 gap-3">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">Just In</span>
-            <h2 className="text-2xl font-black text-slate-900 mt-2">Recently Added Routes</h2>
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">
+              Just In
+            </span>
+            <h2 className="text-2xl font-black text-slate-900 mt-2">
+              Recently Added Routes
+            </h2>
           </div>
           {!loading && tickets.length > 0 && (
-            <Link 
-              href="/tickets" 
+            <Link
+              href="/tickets"
               className="text-sm font-bold text-slate-900 hover:text-indigo-600 inline-flex items-center gap-1 group transition-colors"
             >
-              View All Tickets <span className="transform group-hover:translate-x-1 transition-transform">→</span>
+              View All Tickets{" "}
+              <span className="transform group-hover:translate-x-1 transition-transform">
+                →
+              </span>
             </Link>
           )}
         </div>
-        
+
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-pulse">
-            {[...Array(4)].map((_, i) => <div key={i} className="bg-white border h-80 rounded-2xl" />)}
+            {[...Array(4)].map((_, i) => (
+              <div key={i} className="bg-white border h-80 rounded-2xl" />
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {latestTickets.map(ticket => (
+            {latestTickets.map((ticket) => (
               <TicketCard key={ticket._id} ticket={ticket} />
             ))}
           </div>
@@ -94,7 +108,6 @@ export default function HomePage() {
 
       {/* SECTION 5: EXTRA SECTION B — Regional Hubs */}
       <PopularDestinations />
-
     </div>
   );
 }
