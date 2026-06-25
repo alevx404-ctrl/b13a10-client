@@ -1,65 +1,100 @@
-import Image from "next/image";
+"use client";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import API from "@/utils/api";
 
-export default function Home() {
+import TicketCard from "@/components/TicketCard";
+import Hero from "@/components/Hero";
+import WhyChooseUs from "@/components/WhyChooseUs"; // 🛠️ Imported Features Component
+import PopularDestinations from "@/components/PopularDestinations"; // 🛠️ Imported Hubs Component
+
+export default function HomePage() {
+  const router = useRouter();
+  const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const getHomepageData = async () => {
+      try {
+        const res = await API.get("/tickets?limit=50");
+        setTickets(Array.isArray(res.data) ? res.data : []);
+      } catch (err) {
+        console.error("Error loading homepage feeds:", err);
+      } finally {
+        loading(false);
+      }
+    };
+    getHomepageData();
+  }, []);
+
+  const handleHeroSearch = ({ from, to, type }) => {
+    router.push(`/tickets?from=${from}&to=${to}&type=${type}`);
+  };
+
+  const advertisedTickets = tickets.filter(t => t.isAdvertised || t.advertised).slice(0, 6);
+
+  const latestTickets = [...tickets]
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .slice(0, 8);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="bg-slate-50 min-h-screen space-y-16 pb-16">
+      
+      {/* SECTION 1: MODULAR HERO BANNER COMPONENT */}
+      <Hero onSearch={handleHeroSearch} />
+
+      {/* SECTION 2: ADVERTISEMENT SECTION (Exactly 6 Cards) */}
+      {advertisedTickets.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="mb-6">
+            <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md">Featured Offers</span>
+            <h2 className="text-2xl font-black text-slate-900 mt-2">Premium Advertisements</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {advertisedTickets.map(ticket => (
+              <TicketCard key={ticket._id} ticket={ticket} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* SECTION 3: LATEST TICKETS SECTION (6-8 Cards) */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-6 gap-3">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">Just In</span>
+            <h2 className="text-2xl font-black text-slate-900 mt-2">Recently Added Routes</h2>
+          </div>
+          {!loading && tickets.length > 0 && (
+            <Link 
+              href="/tickets" 
+              className="text-sm font-bold text-slate-900 hover:text-indigo-600 inline-flex items-center gap-1 group transition-colors"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              View All Tickets <span className="transform group-hover:translate-x-1 transition-transform">→</span>
+            </Link>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-pulse">
+            {[...Array(4)].map((_, i) => <div key={i} className="bg-white border h-80 rounded-2xl" />)}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {latestTickets.map(ticket => (
+              <TicketCard key={ticket._id} ticket={ticket} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* SECTION 4: EXTRA SECTION A — Brand Value Presentation */}
+      <WhyChooseUs />
+
+      {/* SECTION 5: EXTRA SECTION B — Regional Hubs */}
+      <PopularDestinations />
+
     </div>
   );
 }
