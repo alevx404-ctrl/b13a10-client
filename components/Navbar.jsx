@@ -47,17 +47,25 @@ export default function Navbar() {
     return () => { document.body.style.overflow = "unset"; };
   }, [mobileMenuOpen]);
 
-  const handleLogout = async () => {
-    setDropdownOpen(false);
-    setMobileMenuOpen(false);
-    
-    // Clear both global authentication states
+const handleLogout = async () => {
+  setDropdownOpen(false);
+  setMobileMenuOpen(false);
+  
+  try {
+    // 1. Attempt remote or session sign out gracefully
     await authClient.signOut(); 
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-    
-    window.location.reload(); 
-  };
+  } catch (error) {
+    // 2. Log a clean, brief warning instead of passing the full error object with its trace
+    console.warn("⚠️ Auth server unreachable. Logging out locally.");
+  }
+  
+  // 3. Clear local custom system client storage tokens (Guaranteed execution path)
+  localStorage.removeItem("user");
+  localStorage.removeItem("token");
+  
+  // 4. Force state reset via window refresh context
+  window.location.reload(); 
+};
 
   const isActive = (path) => pathname === path;
 
